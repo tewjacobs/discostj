@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Oxanium:wght@400;500;600&display=swap">
+<style>
+  /* Diseño: blanco y negro como la bandera de la tapa de OutKast (Stankonia);
+     el color de la vincha (amarillo, rojo, verde) solo en detalles.
+     Títulos gruesos inclinados (estilo "sasha"), letra chica Oxanium.
+     Modo claro = fondo blanco; modo oscuro = fondo negro. */
+  :root {
+    --fondo:#f5f3ef; --tinta:#101010; --gris:#77736c; --linea:#dedad3; --panel:#ffffff;
+    --rojo:#c8321f; --oro:#e3a613; --verde:#3f7a3a; --video:#a87800;
+    --titulos:"Archivo", "Helvetica Neue", Arial, sans-serif;
+    --texto:"Oxanium", "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --fondo:#101010; --tinta:#f5f3ef; --gris:#9b978f; --linea:#2c2c2c; --panel:#181818; --rojo:#e0503c; --video:#e3a613; color-scheme:dark; } }
+  :root[data-theme="dark"] { --fondo:#101010; --tinta:#f5f3ef; --gris:#9b978f; --linea:#2c2c2c; --panel:#181818; --rojo:#e0503c; --video:#e3a613; color-scheme:dark; }
+
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--tinta); font-family:var(--texto); font-size:15px; }
+  .ancho { max-width:1200px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  header { padding-block:36px 8px; }
+  .logo { font-family:var(--titulos); font-weight:900; font-style:italic; font-size:clamp(48px, 9vw, 84px); letter-spacing:-.035em; line-height:.95; margin:0; }
+  .vincha { display:flex; height:6px; width:150px; margin-top:12px; }
+  .vincha i { flex:1; } .vincha i:nth-child(1) { background:var(--oro); } .vincha i:nth-child(2) { background:var(--rojo); } .vincha i:nth-child(3) { background:var(--verde); }
+  .bajada { margin:14px 0 26px; color:var(--gris); font-size:14px; }
+  .barra { display:flex; flex-wrap:wrap; gap:14px 28px; align-items:end; }
+  #q { flex:1 1 280px; min-width:0; border:none; border-bottom:2px solid var(--tinta); background:transparent; color:var(--tinta); font:inherit; font-size:16px; padding:8px 0; outline:none; }
+  #q:focus { border-bottom-color:var(--oro); }
+  #chips { display:flex; gap:18px; }
+  .chip { font:inherit; font-size:14px; background:none; border:none; color:var(--tinta); padding:6px 0; border-bottom:2px solid transparent; cursor:pointer; }
+  .chip.on { border-bottom-color:var(--oro); }
+  .chip:focus-visible, #orden:focus-visible, #genero:focus-visible, a:focus-visible, .card:focus-visible { outline:2px solid var(--oro); outline-offset:3px; }
+  #genero { width:190px; }
+  #orden, #genero { font:inherit; font-size:14px; background:transparent; color:var(--tinta); border:none; border-bottom:2px solid var(--linea); padding:6px 0; }
+  main { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:34px 22px; padding-block:30px 70px; }
+  .card { cursor:pointer; min-width:0; }
+  .card img, .sinfoto { width:100%; max-width:100%; aspect-ratio:1; object-fit:cover; display:block; background:var(--linea); transition:filter .15s; }
+  .card:hover img { filter:brightness(.92); }
+  .art { font-family:var(--titulos); font-style:italic; font-weight:800; font-size:16px; line-height:1.15; margin-top:10px; text-transform:lowercase; overflow-wrap:anywhere; }
+  .tit { font-size:13px; color:var(--gris); margin-top:4px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .pie { display:flex; justify-content:space-between; gap:8px; align-items:baseline; margin-top:8px; font-size:12.5px; color:var(--gris); }
+  .precio { color:var(--rojo); font-weight:600; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .viejo { color:var(--gris); font-weight:400; font-size:12px; }
+
+  dialog { border:none; padding:0; width:min(960px, 94vw); max-height:92vh; background:var(--panel); color:var(--tinta); }
+  dialog::backdrop { background:rgba(10,10,10,.6); }
+  .ficha { display:grid; grid-template-columns:1fr 1fr; }
+  @media (max-width:720px) { .ficha { grid-template-columns:1fr; } }
+  .galeria { min-width:0; }
+  .grande { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
+  .minis { display:flex; gap:6px; padding:8px; flex-wrap:wrap; }
+  .minis img { width:54px; height:54px; object-fit:cover; cursor:pointer; opacity:.6; }
+  .minis img.on { opacity:1; outline:2px solid var(--oro); }
+  .datos { padding:26px 26px 30px; overflow:auto; max-height:92vh; min-width:0; }
+  .datos h2 { font-family:var(--titulos); font-style:italic; font-weight:900; font-size:32px; letter-spacing:-.02em; line-height:1.05; margin:0; text-transform:lowercase; text-wrap:balance; }
+  .datos h3 { font-weight:400; font-size:16px; margin:6px 0 16px; }
+  table.info { border-collapse:collapse; font-size:13.5px; margin-bottom:16px; }
+  table.info td { padding:3px 16px 3px 0; vertical-align:top; } table.info td:first-child { color:var(--gris); }
+  .botones { display:flex; flex-wrap:wrap; gap:10px 18px; margin:4px 0 20px; font-size:14px; }
+  .botones a { color:var(--tinta); text-decoration:none; border-bottom:2px solid var(--oro); padding-bottom:2px; }
+  .botones a.fb { border-bottom-color:var(--rojo); }
+  ol.temas { list-style:none; padding:0; margin:0 0 12px; font-size:14px; border-top:2px solid var(--tinta); }
+  ol.temas li { display:flex; gap:12px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--linea); }
+  .lado { color:var(--gris); width:28px; flex:none; } .nom { flex:1; min-width:0; } .dur { color:var(--gris); font-size:12px; margin-left:6px; }
+  a.esc { font-size:12.5px; text-decoration:none; color:var(--gris); white-space:nowrap; }
+  a.esc.video { color:var(--video); font-weight:600; }
+  a.esc:hover { text-decoration:underline; }
+  pre.desc { white-space:pre-wrap; font:13px/1.5 var(--texto); color:var(--gris); border-left:3px solid var(--linea); padding:4px 0 4px 12px; margin:0; }
+  .cerrar { position:absolute; top:10px; right:12px; border:none; background:var(--panel); color:var(--tinta); width:36px; height:36px; font-size:22px; cursor:pointer; }
+  .aviso { font-size:12px; color:var(--gris); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="ancho">
+  <p class="logo">discos</p>
+  <div class="vincha"><i></i><i></i><i></i></div>
+  <p class="bajada" id="cuenta"></p>
+  <div class="barra">
+    <input type="search" id="q" placeholder="Buscar artista, tema, sello, número…" aria-label="Buscar">
+    <div id="chips"></div>
+    <input type="search" id="genero" list="generos" placeholder="Género (rock, house…)" aria-label="Género" autocomplete="off"><datalist id="generos"></datalist>
+    <select id="orden" aria-label="Ordenar">
+      <option value="">Como en Marketplace</option>
+      <option value="pa">Precio: menor a mayor</option>
+      <option value="pd">Precio: mayor a menor</option>
+      <option value="an">Año</option>
+      <option value="ar">Artista A–Z</option>
+    </select>
+  </div>
+</header>
+<main id="grilla" class="ancho"></main>
+<dialog id="dlg"></dialog>
+<script>
+const DISCOS = /*DATOS*/[];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pesos = n => n == null ? '' : '$' + n.toLocaleString('es-AR');
+const foto = p => '../' + p;
+let filtro = '';
+
+const formatos = ['Vinilo', 'CD', 'Cassette'].filter(f => DISCOS.some(d => d.formato === f));
+$('#chips').innerHTML = ['', ...formatos].map(f => `<button class="chip${f === '' ? ' on' : ''}" data-f="${f}">${f || 'Todos'}</button>`).join('');
+$('#chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; filtro = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); pintar(); };
+const cuentaG = {}; DISCOS.forEach(d => (d.generos || []).forEach(g => cuentaG[g] = (cuentaG[g] || 0) + 1));
+$('#generos').innerHTML = Object.keys(cuentaG)
+  .sort((a, b) => cuentaG[b] - cuentaG[a] || a.localeCompare(b)).map(g => `<option value="${esc(g)}">${cuentaG[g]} discos</option>`).join('');
+const sinTilde = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+$('#q').oninput = pintar; $('#orden').onchange = pintar; $('#genero').oninput = pintar;
+
+function nombre(d) { return d.artista ? [d.artista, d.titulo] : [d.titulo_publicacion, '']; }
+
+function pintar() {
+  const q = $('#q').value.toLowerCase().trim();
+  const gen = sinTilde($('#genero').value);
+  let L = DISCOS.filter(d => (!filtro || d.formato === filtro) && (!gen || (d.generos || []).some(g => sinTilde(g).includes(gen))) &&
+    (!q || [d.artista, d.titulo, d.sello, d.catalogo, d.anio, d.titulo_publicacion, ...(d.generos || []), ...d.temas.map(t => t.tema + ' ' + t.artista)].join(' ').toLowerCase().includes(q)));
+  const o = $('#orden').value;
+  if (o === 'pa') L.sort((a, b) => (a.precio_ars ?? 1e12) - (b.precio_ars ?? 1e12));
+  if (o === 'pd') L.sort((a, b) => (b.precio_ars ?? -1) - (a.precio_ars ?? -1));
+  if (o === 'an') L.sort((a, b) => (a.anio || '9999').localeCompare(b.anio || '9999'));
+  if (o === 'ar') L.sort((a, b) => nombre(a)[0].localeCompare(nombre(b)[0]));
+  const n = { Vinilo: 0, CD: 0, Cassette: 0 }; DISCOS.forEach(d => n[d.formato] = (n[d.formato] || 0) + 1);
+  $('#cuenta').textContent = (L.length === DISCOS.length ? `${DISCOS.length} publicaciones` : `${L.length} de ${DISCOS.length} publicaciones`) +
+    ` · ${n.Vinilo} vinilos, ${n.CD} CDs, ${n.Cassette} cassettes`;
+  $('#grilla').innerHTML = L.length ? L.map(d => { const [a, t] = nombre(d); return `
+    <div class="card" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(a)}">
+      ${d.fotos[0] ? `<img loading="lazy" src="${foto(d.fotos[0])}" alt="">` : '<div class="sinfoto"></div>'}
+      <div class="art">${esc(a)}</div><div class="tit">${esc(t)}</div>
+      <div class="pie"><span>${esc([d.formato, d.anio].filter(Boolean).join(' · '))}</span><span class="precio">${d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : ''}${pesos(d.precio_ars)}</span></div>
+    </div>`; }).join('') : '<p class="aviso">No hay discos que coincidan con la búsqueda.</p>';
+}
+$('#grilla').onclick = e => { const c = e.target.closest('.card'); if (c) abrir(DISCOS.find(d => d.id === c.dataset.id)); };
+$('#grilla').onkeydown = e => { const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(DISCOS.find(d => d.id === c.dataset.id)); } };
+
+function abrir(d) {
+  const [a, t] = nombre(d);
+  const precio = (d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : '') + pesos(d.precio_ars);
+  const filas = [['Sello', esc(d.sello)], ['Número', esc(d.catalogo)], ['Año', esc(d.anio)], ['Formato', esc(d.formato_detalle || d.formato)], ['Género', esc((d.generos || []).join(', '))], ['Estado', esc(d.estado)], ['Precio', precio], ['Lugar', esc(d.ubicacion)]].filter(f => f[1]);
+  $('#dlg').innerHTML = `
+    <button class="cerrar" aria-label="Cerrar" onclick="document.getElementById('dlg').close()">×</button>
+    <div class="ficha">
+      <div class="galeria">
+        ${d.fotos[0] ? `<img class="grande" id="grande" src="${foto(d.fotos[0])}" alt="">` : '<div class="sinfoto"></div>'}
+        <div class="minis">${d.fotos.length > 1 ? d.fotos.map((p, i) => `<img src="${foto(p)}" class="${i ? '' : 'on'}" alt="Foto ${i + 1}">`).join('') : ''}</div>
+      </div>
+      <div class="datos">
+        <h2>${esc(a)}</h2>${t ? `<h3>${esc(t)}</h3>` : '<h3></h3>'}
+        <table class="info">${filas.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</table>
+        <div class="botones">
+          <a class="fb" href="${d.link}" target="_blank" rel="noopener">Ver en Marketplace</a>
+          <a href="${d.youtube}" target="_blank" rel="noopener">YouTube</a>
+          <a href="${d.spotify}" target="_blank" rel="noopener">Spotify</a>
+        </div>
+        ${d.temas.length ? `<ol class="temas">${d.temas.map(x => `<li><span class="lado">${esc(x.lado)}</span>
+          <span class="nom">${x.artista ? esc(x.artista) + ' – ' : ''}${esc(x.tema)}${x.duracion ? `<span class="dur">${esc(x.duracion)}</span>` : ''}</span>
+          <a class="esc${x.video ? ' video' : ''}" href="${x.youtube}" target="_blank" rel="noopener">${x.video ? '▶ video' : 'buscar'}</a>
+          <a class="esc" href="${x.spotify}" target="_blank" rel="noopener">spotify</a></li>`).join('')}</ol>
+          <p class="aviso">▶ video abre el tema en YouTube. “buscar” aparece cuando no se encontró un video seguro.</p>`
+        : `<p class="aviso">La publicación no trae lista de temas. Descripción original:</p><pre class="desc">${esc(d.descripcion) || '(sin descripción)'}</pre>`}
+      </div>
+    </div>`;
+  const g = $('#grande');
+  $('#dlg').querySelectorAll('.minis img').forEach(m => m.onclick = () => { g.src = m.src; $('#dlg').querySelectorAll('.minis img').forEach(x => x.classList.toggle('on', x === m)); });
+  $('#dlg').showModal();
+}
+$('#dlg').onclick = e => { if (e.target.id === 'dlg') $('#dlg').close(); };
+pintar();
+</script>
+</body>
+</html>

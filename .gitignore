@@ -1,0 +1,13 @@
+# Fotos originales grandes: solo sirven para generar las chicas de docs/fotos
+/fotos/
+# Versiones locales / de claude.ai (se generan con armar.py)
+publicar/
+sitio/
+# Archivos viejos de la primera lectura (ya reemplazados)
+datos_crudos.json
+discos.csv
+leer_publicacion.js
+.DS_Store
+# Notas privadas (quedan solo en la Mac)
+CLAUDE.md
+LOG.md
