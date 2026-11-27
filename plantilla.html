@@ -76,6 +76,7 @@
   .botones { display:flex; flex-wrap:wrap; gap:10px 18px; margin:4px 0 20px; font-size:14px; }
   .botones a { color:var(--tinta); text-decoration:none; border-bottom:2px solid var(--oro); padding-bottom:2px; }
   .botones a.fb { border-bottom-color:var(--rojo); }
+  .botones .copiar { font:inherit; font-size:14px; background:none; border:none; color:var(--tinta); cursor:pointer; padding:0 0 2px; border-bottom:2px solid var(--verde); }
   ol.temas { list-style:none; padding:0; margin:0 0 12px; font-size:14px; border-top:2px solid var(--tinta); }
   ol.temas li { display:flex; gap:12px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--linea); }
   .lado { color:var(--gris); width:28px; flex:none; } .nom { flex:1; min-width:0; } .dur { color:var(--gris); font-size:12px; margin-left:6px; }
@@ -211,6 +212,7 @@ function abrir(d) {
           <a class="fb" href="${d.link}" target="_blank" rel="noopener">Ver en Marketplace</a>
           <a href="${d.youtube}" target="_blank" rel="noopener">YouTube</a>
           <a href="${d.spotify}" target="_blank" rel="noopener">Spotify</a>
+          <button type="button" class="copiar">Copiar link</button>
         </div>
         ${d.temas.length ? `<ol class="temas">${d.temas.map(x => `<li><span class="lado">${esc(x.lado)}</span>
           <span class="nom">${x.artista ? esc(x.artista) + ' – ' : ''}${esc(x.tema)}${x.duracion ? `<span class="dur">${esc(x.duracion)}</span>` : ''}</span>
@@ -223,6 +225,12 @@ function abrir(d) {
   const g = $('#grande');
   $('#dlg').querySelectorAll('.minis img').forEach(m => m.onclick = () => { g.src = m.src; $('#dlg').querySelectorAll('.minis img').forEach(x => x.classList.toggle('on', x === m)); });
   $('#dlg').querySelectorAll('.paso[data-k]').forEach(b => b.onclick = () => abrir(VISTOS[b.dataset.k]));
+  // Link directo a este disco: la página + #número (para mandárselo a un comprador)
+  history.replaceState(null, '', '#' + d.id);
+  const bc = $('#dlg').querySelector('.copiar');
+  bc.onclick = () => navigator.clipboard.writeText(location.href)
+    .then(() => { bc.textContent = '¡Copiado!'; setTimeout(() => bc.textContent = 'Copiar link', 2000); })
+    .catch(() => { bc.textContent = location.href; });  // si no deja copiar, muestra el link para copiarlo a mano
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 document.addEventListener('keydown', e => {
@@ -230,7 +238,11 @@ document.addEventListener('keydown', e => {
   $('#dlg').querySelector(e.key === 'ArrowLeft' ? '.paso.ant' : '.paso.sig')?.click();
 });
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') $('#dlg').close(); };
+$('#dlg').onclose = () => history.replaceState(null, '', location.pathname + location.search);
 pintar();
+// Si se entró con un link directo (…/#número), abrir ese disco
+const pedido = DISCOS.find(d => d.id === location.hash.slice(1));
+if (pedido) abrir(pedido);
 </script>
 </body>
 </html>
