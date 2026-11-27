@@ -35,8 +35,18 @@
   .chip { font:inherit; font-size:14px; background:none; border:none; color:var(--tinta); padding:6px 0; border-bottom:2px solid transparent; cursor:pointer; }
   .chip.on { border-bottom-color:var(--oro); }
   .chip:focus-visible, #orden:focus-visible, #genero:focus-visible, a:focus-visible, .card:focus-visible { outline:2px solid var(--oro); outline-offset:3px; }
-  #genero { width:190px; }
-  #orden, #genero { font:inherit; font-size:14px; background:transparent; color:var(--tinta); border:none; border-bottom:2px solid var(--linea); padding:6px 0; }
+  #genero, #orden { width:200px; }
+  #orden, #genero { font:inherit; font-size:14px; background:transparent; color:var(--tinta); border:none; border-bottom:2px solid var(--linea); padding:6px 18px 6px 0; }
+  #orden { text-align:left; cursor:pointer; }
+  /* Listas desplegables propias: se abren debajo del campo, con su mismo ancho */
+  .desp { position:relative; }
+  .desp::after { content:"▾"; position:absolute; right:2px; bottom:8px; pointer-events:none; color:var(--gris); font-size:13px; }
+  .lista { position:absolute; left:0; right:0; top:100%; z-index:5; margin:0; padding:4px 0; list-style:none; max-height:290px; overflow:auto;
+    background:var(--panel); border:2px solid var(--oro); border-top:none; box-shadow:0 10px 24px rgba(0,0,0,.25); }
+  .lista li { display:flex; justify-content:space-between; gap:10px; padding:7px 10px; font-size:14px; cursor:pointer; }
+  .lista li small { color:var(--gris); font-size:12px; font-variant-numeric:tabular-nums; }
+  .lista li:hover, .lista li.on { background:var(--linea); }
+  .lista li[aria-selected="true"] { color:var(--oro); }
   main { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:34px 22px; padding-block:30px 70px; }
   .card { cursor:pointer; min-width:0; }
   .card img, .sinfoto { width:100%; max-width:100%; aspect-ratio:1; object-fit:cover; display:block; background:var(--linea); transition:filter .15s; }
@@ -53,9 +63,11 @@
   @media (max-width:720px) { .ficha { grid-template-columns:1fr; } }
   .galeria { min-width:0; }
   .grande { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
-  .minis { display:flex; gap:6px; padding:8px; flex-wrap:wrap; }
-  .minis img { width:54px; height:54px; object-fit:cover; cursor:pointer; opacity:.6; }
-  .minis img.on { opacity:1; outline:2px solid var(--oro); }
+  .minis { display:grid; grid-template-columns:repeat(5, 1fr); gap:12px 8px; padding:10px 10px 14px; }
+  @media (max-width:720px) { .minis { grid-template-columns:repeat(4, 1fr); } }
+  .minis img { width:100%; aspect-ratio:1; object-fit:cover; display:block; cursor:pointer; opacity:.75; transition:opacity .15s; }
+  .minis img:hover { opacity:1; }
+  .minis img.on { opacity:1; box-shadow:0 4px 0 var(--oro); }
   .datos { padding:26px 26px 30px; overflow:auto; max-height:92vh; min-width:0; }
   .datos h2 { font-family:var(--titulos); font-style:italic; font-weight:900; font-size:32px; letter-spacing:-.02em; line-height:1.05; margin:0; text-transform:lowercase; text-wrap:balance; }
   .datos h3 { font-weight:400; font-size:16px; margin:6px 0 16px; }
@@ -71,6 +83,13 @@
   a.esc.video { color:var(--video); font-weight:600; }
   a.esc:hover { text-decoration:underline; }
   pre.desc { white-space:pre-wrap; font:13px/1.5 var(--texto); color:var(--gris); border-left:3px solid var(--linea); padding:4px 0 4px 12px; margin:0; }
+  /* Flechas para pasar al disco anterior / siguiente (según búsqueda y orden) */
+  .paso { position:fixed; top:50%; transform:translateY(-50%); z-index:2; width:48px; height:64px; border:none; cursor:pointer;
+    background:rgba(16,16,16,.75); color:#f5f3ef; font-size:40px; line-height:1; font-family:var(--texto); }
+  .paso:hover { color:var(--oro); }
+  .paso:disabled { opacity:.25; cursor:default; color:#f5f3ef; }
+  .paso.ant { left:max(4px, calc(50vw - 480px - 60px)); }
+  .paso.sig { right:max(4px, calc(50vw - 480px - 60px)); }
   .cerrar { position:absolute; top:10px; right:12px; border:none; background:var(--panel); color:var(--tinta); width:36px; height:36px; font-size:22px; cursor:pointer; }
   .aviso { font-size:12px; color:var(--gris); }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
@@ -84,14 +103,8 @@
   <div class="barra">
     <input type="search" id="q" placeholder="Buscar artista, tema, sello, número…" aria-label="Buscar">
     <div id="chips"></div>
-    <input type="search" id="genero" list="generos" placeholder="Género (rock, house…)" aria-label="Género" autocomplete="off"><datalist id="generos"></datalist>
-    <select id="orden" aria-label="Ordenar">
-      <option value="">Como en Marketplace</option>
-      <option value="pa">Precio: menor a mayor</option>
-      <option value="pd">Precio: mayor a menor</option>
-      <option value="an">Año</option>
-      <option value="ar">Artista A–Z</option>
-    </select>
+    <div class="desp"><input type="search" id="genero" placeholder="Género (rock, house…)" aria-label="Género" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lgen"><ul class="lista" id="lgen" role="listbox" hidden></ul></div>
+    <div class="desp"><button type="button" id="orden" data-v="" aria-label="Ordenar" aria-haspopup="listbox" aria-expanded="false">Como en Marketplace</button><ul class="lista" id="lord" role="listbox" hidden></ul></div>
   </div>
 </header>
 <main id="grilla" class="ancho"></main>
@@ -103,15 +116,53 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const pesos = n => n == null ? '' : '$' + n.toLocaleString('es-AR');
 const foto = p => '../' + p;
 let filtro = '';
+let VISTOS = [];  // los discos que muestra la grilla, en su orden (para las flechas)
 
 const formatos = ['Vinilo', 'CD', 'Cassette'].filter(f => DISCOS.some(d => d.formato === f));
 $('#chips').innerHTML = ['', ...formatos].map(f => `<button class="chip${f === '' ? ' on' : ''}" data-f="${f}">${f || 'Todos'}</button>`).join('');
 $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; filtro = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); pintar(); };
 const cuentaG = {}; DISCOS.forEach(d => (d.generos || []).forEach(g => cuentaG[g] = (cuentaG[g] || 0) + 1));
-$('#generos').innerHTML = Object.keys(cuentaG)
-  .sort((a, b) => cuentaG[b] - cuentaG[a] || a.localeCompare(b)).map(g => `<option value="${esc(g)}">${cuentaG[g]} discos</option>`).join('');
+const generos = Object.keys(cuentaG).sort((a, b) => cuentaG[b] - cuentaG[a] || a.localeCompare(b));
 const sinTilde = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-$('#q').oninput = pintar; $('#orden').onchange = pintar; $('#genero').oninput = pintar;
+$('#q').oninput = pintar;
+
+// Lista desplegable propia (en vez de la de Chrome): mouse, dedo, flechas, Enter y Esc.
+// items() devuelve [{t: texto, n: n\u00famero chico opcional, v: valor, sel: elegido}].
+function desplegable(campo, lista, items, elegir) {
+  let L = [], i = -1;
+  const mostrar = () => {
+    lista.innerHTML = L.map((x, k) => `<li role="option" data-k="${k}" aria-selected="${!!x.sel}"${k === i ? ' class="on"' : ''}>${esc(x.t)}${x.n ? `<small>${x.n}</small>` : ''}</li>`).join('');
+    lista.hidden = !L.length; campo.setAttribute('aria-expanded', !lista.hidden);
+    lista.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  };
+  const abrir = () => { L = items(); i = -1; mostrar(); };
+  const cerrar = () => { lista.hidden = true; campo.setAttribute('aria-expanded', false); };
+  lista.onmousedown = e => e.preventDefault();  // que tocar la lista no le saque el foco al campo
+  lista.onclick = e => { const li = e.target.closest('li'); if (li) { elegir(L[li.dataset.k]); cerrar(); } };
+  campo.addEventListener('keydown', e => {
+    if (e.key === 'Escape') return cerrar();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (lista.hidden) abrir(); if (!L.length) return;
+      i = (i + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length; mostrar();
+    }
+    if (e.key === 'Enter' && !lista.hidden && i >= 0) { e.preventDefault(); elegir(L[i]); cerrar(); }
+  });
+  campo.addEventListener('blur', cerrar);
+  document.addEventListener('pointerdown', e => { if (!campo.parentNode.contains(e.target)) cerrar(); });
+  return { abrir, cerrar };
+}
+
+const menuGen = desplegable($('#genero'), $('#lgen'),
+  () => { const q = sinTilde($('#genero').value); return generos.filter(g => sinTilde(g).includes(q)).map(g => ({ t: g, n: cuentaG[g], v: g })); },
+  x => { $('#genero').value = x.v; pintar(); });
+$("#genero").onfocus = menuGen.abrir; $("#genero").onclick = menuGen.abrir;
+$('#genero').oninput = () => { menuGen.abrir(); pintar(); };
+
+const ordenes = [['', 'Como en Marketplace'], ['pa', 'Precio: menor a mayor'], ['pd', 'Precio: mayor a menor'], ['an', 'A\u00f1o'], ['ar', 'Artista A\u2013Z']];
+const ord = desplegable($('#orden'), $('#lord'),
+  () => ordenes.map(([v, t]) => ({ t, v, sel: v === $('#orden').dataset.v })),
+  x => { $('#orden').dataset.v = x.v; $('#orden').textContent = x.t; pintar(); });
+$('#orden').onclick = () => $('#lord').hidden ? ord.abrir() : ord.cerrar();
 
 function nombre(d) { return d.artista ? [d.artista, d.titulo] : [d.titulo_publicacion, '']; }
 
@@ -120,11 +171,12 @@ function pintar() {
   const gen = sinTilde($('#genero').value);
   let L = DISCOS.filter(d => (!filtro || d.formato === filtro) && (!gen || (d.generos || []).some(g => sinTilde(g).includes(gen))) &&
     (!q || [d.artista, d.titulo, d.sello, d.catalogo, d.anio, d.titulo_publicacion, ...(d.generos || []), ...d.temas.map(t => t.tema + ' ' + t.artista)].join(' ').toLowerCase().includes(q)));
-  const o = $('#orden').value;
+  const o = $('#orden').dataset.v;
   if (o === 'pa') L.sort((a, b) => (a.precio_ars ?? 1e12) - (b.precio_ars ?? 1e12));
   if (o === 'pd') L.sort((a, b) => (b.precio_ars ?? -1) - (a.precio_ars ?? -1));
   if (o === 'an') L.sort((a, b) => (a.anio || '9999').localeCompare(b.anio || '9999'));
   if (o === 'ar') L.sort((a, b) => nombre(a)[0].localeCompare(nombre(b)[0]));
+  VISTOS = L;
   const n = { Vinilo: 0, CD: 0, Cassette: 0 }; DISCOS.forEach(d => n[d.formato] = (n[d.formato] || 0) + 1);
   $('#cuenta').textContent = (L.length === DISCOS.length ? `${DISCOS.length} publicaciones` : `${L.length} de ${DISCOS.length} publicaciones`) +
     ` · ${n.Vinilo} vinilos, ${n.CD} CDs, ${n.Cassette} cassettes`;
@@ -142,7 +194,10 @@ function abrir(d) {
   const [a, t] = nombre(d);
   const precio = (d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : '') + pesos(d.precio_ars);
   const filas = [['Sello', esc(d.sello)], ['Número', esc(d.catalogo)], ['Año', esc(d.anio)], ['Formato', esc(d.formato_detalle || d.formato)], ['Género', esc((d.generos || []).join(', '))], ['Estado', esc(d.estado)], ['Precio', precio], ['Lugar', esc(d.ubicacion)]].filter(f => f[1]);
+  const k = VISTOS.findIndex(x => x.id === d.id);
   $('#dlg').innerHTML = `
+    <button class="paso ant" aria-label="Disco anterior" ${k > 0 ? `data-k="${k - 1}"` : 'disabled'}>‹</button>
+    <button class="paso sig" aria-label="Disco siguiente" ${k >= 0 && k < VISTOS.length - 1 ? `data-k="${k + 1}"` : 'disabled'}>›</button>
     <button class="cerrar" aria-label="Cerrar" onclick="document.getElementById('dlg').close()">×</button>
     <div class="ficha">
       <div class="galeria">
@@ -167,8 +222,13 @@ function abrir(d) {
     </div>`;
   const g = $('#grande');
   $('#dlg').querySelectorAll('.minis img').forEach(m => m.onclick = () => { g.src = m.src; $('#dlg').querySelectorAll('.minis img').forEach(x => x.classList.toggle('on', x === m)); });
-  $('#dlg').showModal();
+  $('#dlg').querySelectorAll('.paso[data-k]').forEach(b => b.onclick = () => abrir(VISTOS[b.dataset.k]));
+  if (!$('#dlg').open) $('#dlg').showModal();
 }
+document.addEventListener('keydown', e => {
+  if (!$('#dlg').open || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  $('#dlg').querySelector(e.key === 'ArrowLeft' ? '.paso.ant' : '.paso.sig')?.click();
+});
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') $('#dlg').close(); };
 pintar();
 </script>
