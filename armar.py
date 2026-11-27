@@ -145,7 +145,9 @@ def main():
     discos = []
     manual = cargar_manual()
     # Publicaciones de la cuenta que NO son discos (el usuario pidió sacarlas)
-    no_discos = {'1610779743961142', '1543745010041844'}  # parlantes DAS, zapatillas Harley
+    no_discos = {'1610779743961142', '1543745010041844',  # parlantes DAS, zapatillas Harley
+                 '1206011335931634', '1388506379797534',  # válvulas Tungsram, Genalex
+                 '1713067346618815', '3625737527582299'}  # amplificador Onkyo, Sonos Port
     for f in glob.glob('crudo/disco_*.json'):
         d = ordenar(json.load(open(f)))
         if d['id'] in no_discos:
