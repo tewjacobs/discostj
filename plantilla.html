@@ -34,7 +34,7 @@
   #chips { display:flex; gap:18px; }
   .chip { font:inherit; font-size:14px; background:none; border:none; color:var(--tinta); padding:6px 0; border-bottom:2px solid transparent; cursor:pointer; }
   .chip.on { border-bottom-color:var(--oro); }
-  .chip:focus-visible, #orden:focus-visible, #genero:focus-visible, a:focus-visible, .card:focus-visible { outline:2px solid var(--oro); outline-offset:3px; }
+  .chip:focus-visible, button:focus-visible, #orden:focus-visible, #genero:focus-visible, a:focus-visible, .card:focus-visible { outline:2px solid var(--oro); outline-offset:3px; }
   #genero, #orden { width:200px; }
   #orden, #genero { font:inherit; font-size:14px; background:transparent; color:var(--tinta); border:none; border-bottom:2px solid var(--linea); padding:6px 18px 6px 0; }
   #orden { text-align:left; cursor:pointer; }
@@ -51,8 +51,8 @@
   .card { cursor:pointer; min-width:0; }
   .card img, .sinfoto { width:100%; max-width:100%; aspect-ratio:1; object-fit:cover; display:block; background:var(--linea); transition:filter .15s; }
   .card:hover img { filter:brightness(.92); }
-  .art { font-family:var(--titulos); font-style:italic; font-weight:800; font-size:16px; line-height:1.15; margin-top:10px; text-transform:lowercase; overflow-wrap:anywhere; }
-  .tit { font-size:13px; color:var(--gris); margin-top:4px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .art { font-family:var(--titulos); font-style:italic; font-weight:800; font-size:19px; line-height:1.15; margin-top:10px; text-transform:lowercase; overflow-wrap:anywhere; }
+  .tit { font-size:14.5px; color:var(--gris); margin-top:4px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .pie { display:flex; justify-content:space-between; gap:8px; align-items:baseline; margin-top:8px; font-size:12.5px; color:var(--gris); }
   .precio { color:var(--rojo); font-weight:600; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .viejo { color:var(--gris); font-weight:400; font-size:12px; }
@@ -93,6 +93,53 @@
   .paso.sig { right:max(4px, calc(50vw - 480px - 60px)); }
   .cerrar { position:absolute; top:10px; right:12px; border:none; background:var(--panel); color:var(--tinta); width:36px; height:36px; font-size:22px; cursor:pointer; }
   .aviso { font-size:12px; color:var(--gris); }
+  /* Video de YouTube dentro de la ficha, debajo del tema elegido */
+  ol.temas li.reproductor { display:block; padding:4px 0 10px; }
+  .reproductor iframe { width:100%; aspect-ratio:16/9; border:0; display:block; background:#000; }
+  button.esc { font:inherit; font-size:12.5px; background:none; border:none; padding:0; cursor:pointer; color:var(--video); font-weight:600; white-space:nowrap; }
+  button.esc:hover { text-decoration:underline; }
+  button.esc.parecido { color:var(--gris); }
+  /* Contacto y pedido */
+  .contacto { display:flex; flex-wrap:wrap; gap:6px 18px; margin:-14px 0 24px; font-size:13.5px; }
+  .contacto a { color:var(--tinta); text-decoration:none; border-bottom:2px solid var(--linea); }
+  .contacto a:hover { border-bottom-color:var(--oro); }
+  .ico { width:1.25em; height:1.25em; flex:none; }
+  .botones .pedir { flex-basis:100%; display:flex; align-items:center; justify-content:center; gap:10px; font:inherit; font-size:17px; font-weight:600;
+    cursor:pointer; border:none; padding:14px 20px; margin-top:4px; background:var(--tinta); color:var(--fondo); box-shadow:inset 0 -4px 0 var(--oro); }
+  .botones .pedir.en { background:none; color:var(--tinta); border:2px solid var(--tinta); padding:12px 18px; box-shadow:none; }
+  /* Carrito sobre la foto de cada disco: aparece al pasar el mouse */
+  .foto { position:relative; }
+  .alcarro { position:absolute; left:8px; right:8px; bottom:8px; display:flex; align-items:center; justify-content:center; gap:8px;
+    font:inherit; font-size:15px; font-weight:700; border:2px solid #101010; cursor:pointer; padding:10px; background:var(--oro); color:#101010;
+    opacity:0; transition:opacity .15s; }
+  .alcarro.en { background:var(--verde); color:#fff; }
+  .card:hover .alcarro, .card:focus-within .alcarro, .alcarro.en { opacity:1; }
+  @media (hover:none) { /* celular: siempre visible, solo el ícono, en la esquina */
+    .alcarro { opacity:1; left:auto; right:8px; bottom:8px; width:52px; height:52px; padding:0; box-shadow:0 3px 10px rgba(0,0,0,.4); }
+    .alcarro .ico { width:28px; height:28px; }
+    .alcarro span { display:none; } }
+  .marca { color:var(--verde); font-weight:600; }
+  #verPedido { position:fixed; right:max(16px, env(safe-area-inset-right, 0px)); bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:3;
+    display:flex; align-items:center; gap:10px; font:inherit; font-size:19px; font-weight:700; border:3px solid #101010; cursor:pointer; padding:15px 24px;
+    background:var(--oro); color:#101010; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+  #verPedido:hover { filter:brightness(1.08); }
+  #verPedido .ico { width:1.4em; height:1.4em; }
+  #verPedido[hidden] { display:none; }
+  #pedido { width:min(560px, 94vw); }
+  .caja { padding:26px 26px 22px; overflow:auto; max-height:92vh; }
+  .caja h2 { font-family:var(--titulos); font-style:italic; font-weight:900; font-size:30px; margin:0 0 14px; text-transform:lowercase; }
+  ul.items { list-style:none; padding:0; margin:0; border-top:2px solid var(--tinta); }
+  ul.items li { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--linea); font-size:14px; }
+  ul.items img { width:44px; height:44px; object-fit:cover; flex:none; }
+  ul.items .nom { flex:1; min-width:0; } ul.items .nom small { display:block; color:var(--gris); font-size:12px; }
+  ul.items .quitar { border:none; background:none; color:var(--gris); font-size:20px; cursor:pointer; padding:0 4px; }
+  .total { display:flex; justify-content:space-between; font-weight:600; margin:12px 0 16px; }
+  .caja label { display:block; font-size:13px; color:var(--gris); margin-bottom:16px; }
+  .caja label input { display:block; width:100%; margin-top:4px; font:inherit; font-size:15px; color:var(--tinta); background:transparent; border:none; border-bottom:2px solid var(--linea); padding:6px 0; outline:none; }
+  .caja label input:focus { border-bottom-color:var(--oro); }
+  .enviar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .enviar a { flex:1 1 180px; text-align:center; text-decoration:none; font-weight:600; padding:12px; color:#fff; }
+  .enviar a.wa { background:var(--verde); font-size:17px; padding:14px; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -101,6 +148,10 @@
   <p class="logo">discos</p>
   <div class="vincha"><i></i><i></i><i></i></div>
   <p class="bajada" id="cuenta"></p>
+  <p class="contacto">
+    <a href="https://www.instagram.com/tommy.jacobs.dj/" target="_blank" rel="noopener">Instagram @tommy.jacobs.dj</a>
+    <a href="https://wa.me/5491149934100" target="_blank" rel="noopener">WhatsApp 11 4993-4100</a>
+  </p>
   <div class="barra">
     <input type="search" id="q" placeholder="Buscar artista, tema, sello, número…" aria-label="Buscar">
     <div id="chips"></div>
@@ -110,6 +161,8 @@
 </header>
 <main id="grilla" class="ancho"></main>
 <dialog id="dlg"></dialog>
+<dialog id="pedido"></dialog>
+<button type="button" id="verPedido" hidden></button>
 <script>
 const DISCOS = /*DATOS*/[];
 const $ = s => document.querySelector(s);
@@ -117,6 +170,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const pesos = n => n == null ? '' : '$' + n.toLocaleString('es-AR');
 const foto = p => '../' + p;
 let filtro = '';
+const CARRITO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>';
 let VISTOS = [];  // los discos que muestra la grilla, en su orden (para las flechas)
 
 const formatos = ['Vinilo', 'CD', 'Cassette'].filter(f => DISCOS.some(d => d.formato === f));
@@ -125,6 +179,12 @@ $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return
 const cuentaG = {}; DISCOS.forEach(d => (d.generos || []).forEach(g => cuentaG[g] = (cuentaG[g] || 0) + 1));
 const generos = Object.keys(cuentaG).sort((a, b) => cuentaG[b] - cuentaG[a] || a.localeCompare(b));
 const sinTilde = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+// Para buscar: sin tildes, mayúsculas, espacios ni signos ("hiphop" = "Hip-Hop" = "hip hop")
+const plano = s => sinTilde(String(s ?? '')).replace(/[^a-z0-9]/g, '');
+const coincide = (campos, q) => {
+  const H = campos.map(plano).join('|');
+  return H.includes(plano(q)) || q.split(/\s+/).every(w => H.includes(plano(w)));
+};
 $('#q').oninput = pintar;
 
 // Lista desplegable propia (en vez de la de Chrome): mouse, dedo, flechas, Enter y Esc.
@@ -154,7 +214,7 @@ function desplegable(campo, lista, items, elegir) {
 }
 
 const menuGen = desplegable($('#genero'), $('#lgen'),
-  () => { const q = sinTilde($('#genero').value); return generos.filter(g => sinTilde(g).includes(q)).map(g => ({ t: g, n: cuentaG[g], v: g })); },
+  () => { const q = plano($('#genero').value); return generos.filter(g => plano(g).includes(q)).map(g => ({ t: g, n: cuentaG[g], v: g })); },
   x => { $('#genero').value = x.v; pintar(); });
 $("#genero").onfocus = menuGen.abrir; $("#genero").onclick = menuGen.abrir;
 $('#genero').oninput = () => { menuGen.abrir(); pintar(); };
@@ -168,10 +228,10 @@ $('#orden').onclick = () => $('#lord').hidden ? ord.abrir() : ord.cerrar();
 function nombre(d) { return d.artista ? [d.artista, d.titulo] : [d.titulo_publicacion, '']; }
 
 function pintar() {
-  const q = $('#q').value.toLowerCase().trim();
-  const gen = sinTilde($('#genero').value);
-  let L = DISCOS.filter(d => (!filtro || d.formato === filtro) && (!gen || (d.generos || []).some(g => sinTilde(g).includes(gen))) &&
-    (!q || [d.artista, d.titulo, d.sello, d.catalogo, d.anio, d.titulo_publicacion, ...(d.generos || []), ...d.temas.map(t => t.tema + ' ' + t.artista)].join(' ').toLowerCase().includes(q)));
+  const q = $('#q').value.trim();
+  const gen = plano($('#genero').value);
+  let L = DISCOS.filter(d => (!filtro || d.formato === filtro) && (!gen || (d.generos || []).some(g => plano(g).includes(gen))) &&
+    (!q || coincide([d.artista, d.titulo, d.sello, d.catalogo, d.anio, d.titulo_publicacion, ...(d.generos || []), ...d.temas.map(t => t.tema + ' ' + t.artista)], q)));
   const o = $('#orden').dataset.v;
   if (o === 'pa') L.sort((a, b) => (a.precio_ars ?? 1e12) - (b.precio_ars ?? 1e12));
   if (o === 'pd') L.sort((a, b) => (b.precio_ars ?? -1) - (a.precio_ars ?? -1));
@@ -183,13 +243,14 @@ function pintar() {
     ` · ${n.Vinilo} vinilos, ${n.CD} CDs, ${n.Cassette} cassettes`;
   $('#grilla').innerHTML = L.length ? L.map(d => { const [a, t] = nombre(d); return `
     <div class="card" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(a)}">
-      ${d.fotos[0] ? `<img loading="lazy" src="${foto(d.fotos[0])}" alt="">` : '<div class="sinfoto"></div>'}
+      <div class="foto">${d.fotos[0] ? `<img loading="lazy" src="${foto(d.fotos[0])}" alt="">` : '<div class="sinfoto"></div>'}
+        <button type="button" class="alcarro${enPedido(d.id) ? ' en' : ''}" data-id="${d.id}" aria-label="${enPedido(d.id) ? 'Quitar del carrito' : 'Agregar al carrito'}">${CARRITO}<span>${enPedido(d.id) ? 'En el carrito' : 'Agregar al carrito'}</span></button></div>
       <div class="art">${esc(a)}</div><div class="tit">${esc(t)}</div>
-      <div class="pie"><span>${esc([d.formato, d.anio].filter(Boolean).join(' · '))}</span><span class="precio">${d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : ''}${pesos(d.precio_ars)}</span></div>
+      <div class="pie"><span>${esc([d.formato, d.anio].filter(Boolean).join(' · '))}</span><span class="precio">${enPedido(d.id) ? '<span class="marca">✓ </span>' : ''}${d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : ''}${pesos(d.precio_ars)}</span></div>
     </div>`; }).join('') : '<p class="aviso">No hay discos que coincidan con la búsqueda.</p>';
 }
-$('#grilla').onclick = e => { const c = e.target.closest('.card'); if (c) abrir(DISCOS.find(d => d.id === c.dataset.id)); };
-$('#grilla').onkeydown = e => { const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(DISCOS.find(d => d.id === c.dataset.id)); } };
+$('#grilla').onclick = e => { const b = e.target.closest('.alcarro'); if (b) return cambiarPedido(b.dataset.id); const c = e.target.closest('.card'); if (c) abrir(DISCOS.find(d => d.id === c.dataset.id)); };
+$('#grilla').onkeydown = e => { if (e.target.closest('.alcarro')) return; const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(DISCOS.find(d => d.id === c.dataset.id)); } };
 
 function abrir(d) {
   const [a, t] = nombre(d);
@@ -211,20 +272,32 @@ function abrir(d) {
         <div class="botones">
           <a class="fb" href="${d.link}" target="_blank" rel="noopener">Ver en Marketplace</a>
           <a href="${d.youtube}" target="_blank" rel="noopener">YouTube</a>
-          <a href="${d.spotify}" target="_blank" rel="noopener">Spotify</a>
+          <a href="${d.rym}" target="_blank" rel="noopener">Rate Your Music</a>
           <button type="button" class="copiar">Copiar link</button>
+          <button type="button" class="pedir${enPedido(d.id) ? ' en' : ''}" data-id="${d.id}">${CARRITO}${enPedido(d.id) ? 'En el carrito (quitar)' : 'Agregar al carrito'}</button>
         </div>
         ${d.temas.length ? `<ol class="temas">${d.temas.map(x => `<li><span class="lado">${esc(x.lado)}</span>
           <span class="nom">${x.artista ? esc(x.artista) + ' – ' : ''}${esc(x.tema)}${x.duracion ? `<span class="dur">${esc(x.duracion)}</span>` : ''}</span>
-          <a class="esc${x.video ? ' video' : ''}" href="${x.youtube}" target="_blank" rel="noopener">${x.video ? '▶ video' : 'buscar'}</a>
-          <a class="esc" href="${x.spotify}" target="_blank" rel="noopener">spotify</a></li>`).join('')}</ol>
-          <p class="aviso">▶ video abre el tema en YouTube. “buscar” aparece cuando no se encontró un video seguro.</p>`
+          ${x.video ? `<button type="button" class="esc${x.parecido ? ' parecido' : ''}" data-v="${esc(x.youtube.split('v=')[1])}" title="${esc(x.video_titulo)}">${x.parecido ? '▶ parecido' : '▶ video'}</button>`
+                    : `<a class="esc" href="${x.youtube}" target="_blank" rel="noopener">buscar</a>`}</li>`).join('')}</ol>
+          <p class="aviso">▶ video lo reproduce acá mismo. ▶ parecido: es el mismo tema, pero puede ser otra versión (otro remix, radio edit…). “buscar” abre YouTube cuando no se encontró un video seguro.</p>`
         : `<p class="aviso">La publicación no trae lista de temas. Descripción original:</p><pre class="desc">${esc(d.descripcion) || '(sin descripción)'}</pre>`}
       </div>
     </div>`;
   const g = $('#grande');
   $('#dlg').querySelectorAll('.minis img').forEach(m => m.onclick = () => { g.src = m.src; $('#dlg').querySelectorAll('.minis img').forEach(x => x.classList.toggle('on', x === m)); });
   $('#dlg').querySelectorAll('.paso[data-k]').forEach(b => b.onclick = () => abrir(VISTOS[b.dataset.k]));
+  // ▶ video: abre el reproductor debajo de ese tema (uno a la vez; tocar de nuevo lo cierra)
+  $('#dlg').querySelectorAll('button.esc[data-v]').forEach(b => b.onclick = () => {
+    const li = b.closest('li'), abierto = li.nextElementSibling?.classList.contains('reproductor');
+    $('#dlg').querySelectorAll('li.reproductor').forEach(r => r.remove());
+    $('#dlg').querySelectorAll('button.esc[data-v]').forEach(x => x.textContent = x.classList.contains('parecido') ? '▶ parecido' : '▶ video');
+    if (abierto) return;
+    li.insertAdjacentHTML('afterend', `<li class="reproductor"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.v)}?autoplay=1&rel=0"
+      title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></li>`);
+    b.textContent = '■ cerrar';
+  });
+  $('#dlg').querySelector('.pedir').onclick = () => { cambiarPedido(d.id); abrir(d); };
   // Link directo a este disco: la página + #número (para mandárselo a un comprador)
   history.replaceState(null, '', '#' + d.id);
   const bc = $('#dlg').querySelector('.copiar');
@@ -238,8 +311,60 @@ document.addEventListener('keydown', e => {
   $('#dlg').querySelector(e.key === 'ArrowLeft' ? '.paso.ant' : '.paso.sig')?.click();
 });
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') $('#dlg').close(); };
-$('#dlg').onclose = () => history.replaceState(null, '', location.pathname + location.search);
-pintar();
+$('#dlg').onclose = () => { $('#dlg').innerHTML = ''; history.replaceState(null, '', location.pathname + location.search); };
+// ---- Carrito: se guarda en este navegador; se manda por WhatsApp ----
+const WHATSAPP = '5491149934100';
+let PEDIDO = [];
+try { PEDIDO = JSON.parse(localStorage.getItem('pedido') || '[]').filter(id => DISCOS.some(d => d.id === id)); } catch (e) {}
+const enPedido = id => PEDIDO.includes(id);
+function guardarPedido() {
+  try { localStorage.setItem('pedido', JSON.stringify(PEDIDO)); } catch (e) {}
+  $('#verPedido').hidden = !PEDIDO.length;
+  $('#verPedido').innerHTML = `${CARRITO}Ver carrito (${PEDIDO.length})`;
+  pintar();
+}
+function cambiarPedido(id) { PEDIDO = enPedido(id) ? PEDIDO.filter(x => x !== id) : [...PEDIDO, id]; guardarPedido(); }
+const linkDisco = d => location.origin + location.pathname + '#' + d.id;
+function textoPedido(nom) {
+  const n = x => `*${x}*`;  // en WhatsApp, entre asteriscos = negrita
+  const L = PEDIDO.map(id => DISCOS.find(d => d.id === id));
+  const total = L.reduce((s, d) => s + (d.precio_ars || 0), 0);
+  return `✌️ ¡Hola! Vi los discos en la página y me interesan estos:\n\n` +
+    L.map((d, i) => { const [a, t] = nombre(d); return `${i + 1}. ♫ ${n([a, t].filter(Boolean).join(' – '))}\n   ${d.formato} · ${pesos(d.precio_ars)}\n   ➡️ ${linkDisco(d)}`; }).join('\n') +
+    `\n\n✅ ${n('Total: ' + pesos(total))} (${L.length} ${L.length === 1 ? 'disco' : 'discos'})\n\n¿Siguen disponibles? ¡Gracias! ✨` +
+    (nom ? `\nMi nombre es ${nom}.` : '');
+}
+function verPedido() {
+  const L = PEDIDO.map(id => DISCOS.find(d => d.id === id));
+  const total = L.reduce((s, d) => s + (d.precio_ars || 0), 0);
+  $('#pedido').innerHTML = `
+    <button class="cerrar" aria-label="Cerrar" onclick="document.getElementById('pedido').close()">×</button>
+    <div class="caja">
+      <h2>tu carrito</h2>
+      ${L.length ? `<ul class="items">${L.map(d => { const [a, t] = nombre(d); return `<li>
+          ${d.fotos[0] ? `<img src="${foto(d.fotos[0])}" alt="">` : ''}
+          <span class="nom">${esc(a)}<small>${esc([t, d.formato].filter(Boolean).join(' · '))}</small></span>
+          <span class="precio">${pesos(d.precio_ars)}</span>
+          <button class="quitar" data-id="${d.id}" aria-label="Quitar">×</button></li>`; }).join('')}</ul>
+        <div class="total"><span>Total</span><span class="precio">${pesos(total)}</span></div>
+        <label>Tu nombre (opcional)<input id="pnom" autocomplete="name" value="${esc(localStorage.getItem('pedido_nombre') || '')}"></label>
+        <div class="enviar"><a class="wa" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
+        <p class="aviso">Se abre WhatsApp con el pedido ya escrito: solo falta tocar enviar. La disponibilidad se confirma por mensaje.</p>`
+      : '<p class="aviso">Todavía no agregaste discos. En cada disco está el botón “Agregar al carrito”.</p>'}
+    </div>`;
+  const links = () => {
+    const nom = $('#pnom').value.trim();
+    try { localStorage.setItem('pedido_nombre', nom); } catch (e) {}
+    // api.whatsapp.com y no wa.me: con wa.me la app de la compu rompe los emojis (salen �)
+    $('#pedido .wa').href = `https://api.whatsapp.com/send?phone=${WHATSAPP}&text=` + encodeURIComponent(textoPedido(nom));
+  };
+  if (L.length) { links(); $('#pnom').oninput = links; }
+  $('#pedido').querySelectorAll('.quitar').forEach(b => b.onclick = () => { cambiarPedido(b.dataset.id); verPedido(); });
+  if (!$('#pedido').open) $('#pedido').showModal();
+}
+$('#verPedido').onclick = verPedido;
+$('#pedido').onclick = e => { if (e.target.id === 'pedido') $('#pedido').close(); };
+guardarPedido();
 // Si se entró con un link directo (…/#número), abrir ese disco
 const pedido = DISCOS.find(d => d.id === location.hash.slice(1));
 if (pedido) abrir(pedido);

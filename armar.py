@@ -78,14 +78,21 @@ def ordenar(d):
     # orden, no se adivina nada.
     fi = next((i for i, l in enumerate(L) if re.match(r'\s*(Vinyl|CD|Cassette|LP)\b', l)), None)
     if fi is not None:
-        antes = [i for i in range(max(0, fi - 4), fi) if GUION in L[i] and '\t' not in L[i]]
+        # El primer renglón "X – Y" es artista y título; el siguiente con
+        # guion largo es el sello (a veces siguen más sellos o una serie:
+        # esos no se usan).
+        previas = [i for i in range(0, fi) if (GUION in L[i] or ' - ' in L[i]) and '\t' not in L[i]]
+        # Si hay un solo renglón así (y con guion largo), es el sello: la
+        # publicación no trae renglón de artista.
+        antes = [i for i in previas[1:] if GUION in L[i]]
+        if not antes and len(previas) == 1 and GUION in L[previas[0]] and previas[0] >= fi - 4:
+            antes, previas = previas, []
         if antes:
-            m = re.match(r'(.+?) – ([^,]+)', L[antes[-1]].strip())
+            m = re.match(r'(?:Label:\s*)?(.+?) – ([^,]+)', L[antes[0]].strip())
             if m:
                 sello, catalogo = m.group(1).strip(), m.group(2).strip()
-            previas = [i for i in range(0, antes[-1]) if (GUION in L[i] or ' - ' in L[i]) and '\t' not in L[i]]
-            if previas:
-                artista, titulo = [x.strip() for x in re.split(r' [–-] ', L[previas[-1]], maxsplit=1)]
+        if previas:
+            artista, titulo = [x.strip() for x in re.split(r' [–-] ', L[previas[0]], maxsplit=1)]
         artista = re.sub(r'\*$', '', artista)
         sello = re.sub(r'\*$', '', sello)
         if catalogo.lower() in ('none', '[hidden information]'):
@@ -124,20 +131,24 @@ def coincide(tema, titulo_video):
     return len(p & palabras(titulo_video)) >= max(1, (len(p) + 1) // 2)
 
 
+from versiones import misma_version
+
+
 def busquedas(disco):
-    # Links de BÚSQUEDA (no inventan un video): YouTube y Spotify.
+    # Links de BÚSQUEDA (no inventan un video): YouTube y Rate Your Music.
     base = disco['artista'] or ''
     for t in disco['temas']:
         q = f"{t['artista'] or base} {t['tema']}".strip()
         v = VIDEOS.get(q)
         if v and v['id'] and (t['artista'] or base) and coincide(t['tema'], v['titulo']):
             t['youtube'], t['video'] = 'https://www.youtube.com/watch?v=' + v['id'], True
+            t['video_titulo'] = v['titulo']
+            t['parecido'] = not misma_version(t['tema'], v['titulo'])  # mismo tema, quizás otra versión
         else:
             t['youtube'], t['video'] = 'https://www.youtube.com/results?search_query=' + urllib.parse.quote_plus(q), False
-        t['spotify'] = 'https://open.spotify.com/search/' + urllib.parse.quote(q)
     q = f"{disco['artista']} {disco['titulo']}".strip() if disco['artista'] else ' '.join(disco['titulo_publicacion'].split()[:6])
     disco['youtube'] = 'https://www.youtube.com/results?search_query=' + urllib.parse.quote_plus(q)
-    disco['spotify'] = 'https://open.spotify.com/search/' + urllib.parse.quote(q)
+    disco['rym'] = 'https://rateyourmusic.com/search?searchtype=l&searchterm=' + urllib.parse.quote_plus(q)
 
 
 def main():
@@ -150,7 +161,7 @@ def main():
                  '1713067346618815', '3625737527582299'}  # amplificador Onkyo, Sonos Port
     for f in glob.glob('crudo/disco_*.json'):
         d = ordenar(json.load(open(f)))
-        if d['id'] in no_discos:
+        if d['id'] in no_discos or d['id'] not in orden:  # no es disco, o ya no está publicado (vendido)
             continue
         busquedas(d)
         d['generos'] = generos(d, manual)
