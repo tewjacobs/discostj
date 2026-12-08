@@ -1,6 +1,7 @@
 # Ordena lo leído de Marketplace (crudo/disco_*.json) y arma:
 #   catalogo.json  -> datos ordenados (lo usa la página)
 #   catalogo.csv   -> una fila por disco (abre con Numbers/Excel)
+#   equipos.json   -> los equipos (de crudo_equipos/ y algunos de crudo/)
 #   sitio/index.html -> la página para ver en el navegador
 #   docs/            -> la página para GitHub Pages (con fotos livianas)
 # Regla: solo se usa lo que dice la publicación. Si un dato no se puede
@@ -151,6 +152,31 @@ def busquedas(disco):
     disco['rym'] = 'https://rateyourmusic.com/search?searchtype=l&searchterm=' + urllib.parse.quote_plus(q)
 
 
+def plano(s):
+    return re.sub(r'[^a-z0-9]', '', (s or '').lower())
+
+
+def equipo(d):
+    # Equipos (válvulas, parlantes, pedales...): la publicación empieza con
+    # "Brand" y la marca; el renglón siguiente es el modelo solo si nombra la
+    # marca (ej. "JBL ARC 50"). Si no, se muestra el título de la publicación.
+    L = [l.strip() for l in (d.get('descripcion') or '').split('\n')]
+    marca = modelo = ''
+    if len(L) > 1 and L[0] == 'Brand':
+        marca, L = L[1], L[2:]
+        if L and len(L[0]) <= 45 and plano(marca) in plano(L[0]):
+            modelo, L = L[0], L[1:]
+    return {
+        'id': d['id'], 'link': d['link'], 'seccion': 'equipos', 'titulo_publicacion': d['titulo'],
+        'artista': marca, 'titulo': modelo or d['titulo'], 'marca': marca, 'modelo': modelo,
+        'formato': 'Equipo', 'anio': '', 'sello': '', 'catalogo': '', 'generos': [], 'temas': [], 'tags': d.get('tags', []),
+        'estado': d.get('estado', ''), 'precio_ars': precio(d.get('precio')), 'precio_anterior': precio(d.get('precio'), 1),
+        'ubicacion': d.get('ubicacion', ''), 'leido_el': d.get('leido_el', ''),
+        'descripcion': '\n'.join(L).strip(),
+        'fotos': sorted(glob.glob(f"fotos/{d['id']}/*.jpg"), key=lambda p: int(os.path.basename(p)[:-4])),
+    }
+
+
 def main():
     orden = [l.strip().rstrip('/').split('/')[-1] for l in open('links.txt')]
     discos = []
@@ -169,6 +195,17 @@ def main():
     discos.sort(key=lambda d: orden.index(d['id']) if d['id'] in orden else 9999)
     json.dump(discos, open('catalogo.json', 'w'), ensure_ascii=False, indent=1)
 
+    # Equipos: los de Teo (crudo_equipos/, solo los que siguen en links_equipos.txt)
+    # y los de la cuenta del papá que no son discos (menos las zapatillas, y los
+    # parlantes DAS que están repetidos en la cuenta de Teo).
+    orden_eq = [l.strip().rstrip('/').split('/')[-1] for l in open('links_equipos.txt')]
+    equipos = [equipo(json.load(open(f))) for f in glob.glob('crudo_equipos/disco_*.json')]
+    equipos = [e for e in equipos if e['id'] in orden_eq]
+    equipos.sort(key=lambda e: orden_eq.index(e['id']))
+    del_papa = ['1206011335931634', '1388506379797534', '1713067346618815', '3625737527582299']
+    equipos += [equipo(json.load(open(f'crudo/disco_{i}.json'))) for i in del_papa if i in orden]
+    json.dump(equipos, open('equipos.json', 'w'), ensure_ascii=False, indent=1)
+
     cols = ['id', 'link', 'artista', 'titulo', 'sello', 'catalogo', 'anio', 'formato', 'formato_detalle', 'generos',
             'estado', 'precio_ars', 'ubicacion', 'cant_temas', 'temas', 'cant_fotos', 'titulo_publicacion', 'leido_el']
     with open('catalogo.csv', 'w', newline='') as fh:
@@ -179,7 +216,7 @@ def main():
                         'temas': ' | '.join(f"{t['lado']} {t['tema']}" for t in d['temas'])})
 
     os.makedirs('sitio', exist_ok=True)
-    datos = json.dumps(discos, ensure_ascii=False).replace('</', '<\\/')
+    datos = json.dumps(discos + equipos, ensure_ascii=False).replace('</', '<\\/')
     html = open('plantilla.html').read().replace('/*DATOS*/[]', datos)
     open('sitio/index.html', 'w').write(html)
 
@@ -203,7 +240,7 @@ def main():
     os.makedirs('docs', exist_ok=True)
     open('docs/index.html', 'w').write(html.replace("const foto = p => '../' + p;", 'const foto = p => p;'))
     open('docs/.nojekyll', 'w').close()  # que GitHub sirva los archivos tal cual
-    for d in discos:
+    for d in discos + equipos:
         for p in d['fotos']:
             chica = 'docs/' + p
             if not os.path.exists(chica):
@@ -218,6 +255,7 @@ def main():
     print(f'  sin temas: {sum(1 for d in discos if not d["temas"])}')
     print(f'  sin género: {sum(1 for d in discos if not d["generos"])}')
     print(f'  sin fotos: {sum(1 for d in discos if not d["fotos"])}')
+    print(f'equipos: {len(equipos)}, sin modelo: {sum(1 for e in equipos if not e["modelo"])}')
     print('  formatos:', {f: sum(1 for d in discos if d['formato'] == f) for f in {d['formato'] for d in discos}})
 
 

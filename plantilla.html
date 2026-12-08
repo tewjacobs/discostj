@@ -27,6 +27,13 @@
   .logo { font-family:var(--titulos); font-weight:900; font-style:italic; font-size:clamp(48px, 9vw, 84px); letter-spacing:-.035em; line-height:.95; margin:0; }
   .vincha { display:flex; height:6px; width:150px; margin-top:12px; }
   .vincha i { flex:1; } .vincha i:nth-child(1) { background:var(--oro); } .vincha i:nth-child(2) { background:var(--rojo); } .vincha i:nth-child(3) { background:var(--verde); }
+  /* Pestañas de sección: discos · equipos */
+  #secciones { display:flex; gap:26px; margin-top:22px; }
+  #secciones button { font-family:var(--titulos); font-style:italic; font-weight:900; font-size:clamp(24px, 4vw, 32px); text-transform:lowercase;
+    background:none; border:none; padding:0 0 4px; cursor:pointer; color:var(--gris); border-bottom:4px solid transparent; }
+  #secciones button.on { color:var(--tinta); border-bottom-color:var(--oro); }
+  #secciones button:hover { color:var(--tinta); }
+  .ocultar { display:none !important; }
   .bajada { margin:14px 0 26px; color:var(--gris); font-size:14px; }
   .barra { display:flex; flex-wrap:wrap; gap:14px 28px; align-items:end; }
   #q { flex:1 1 280px; min-width:0; border:none; border-bottom:2px solid var(--tinta); background:transparent; color:var(--tinta); font:inherit; font-size:16px; padding:8px 0; outline:none; }
@@ -140,6 +147,18 @@
   .enviar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
   .enviar a { flex:1 1 180px; text-align:center; text-decoration:none; font-weight:600; padding:12px; color:#fff; }
   .enviar a.wa { background:var(--verde); font-size:17px; padding:14px; }
+  /* Celular: elegir cuántas publicaciones por fila (1, 2 o 3) */
+  #porfila { display:none; align-items:baseline; gap:14px; font-size:14px; color:var(--gris); }
+  #porfila button { font:inherit; font-size:15px; background:none; border:none; color:var(--tinta); padding:4px 6px; border-bottom:2px solid transparent; cursor:pointer; }
+  #porfila button.on { border-bottom-color:var(--oro); }
+  @media (max-width:600px) {
+    #porfila { display:flex; }
+    main { grid-template-columns:repeat(var(--cols, 2), minmax(0, 1fr)); gap:26px 12px; }
+    main[data-cols="2"] .art { font-size:16px; } main[data-cols="2"] .tit { font-size:13px; }
+    main[data-cols="3"] .art { font-size:13.5px; margin-top:6px; } main[data-cols="3"] .tit { font-size:11.5px; }
+    main[data-cols="3"] .pie { font-size:11px; flex-direction:column; gap:2px; } main[data-cols="3"] .precio { font-size:12.5px; }
+    main[data-cols="3"] .alcarro { width:38px; height:38px; right:5px; bottom:5px; } main[data-cols="3"] .alcarro .ico { width:21px; height:21px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -147,6 +166,7 @@
 <header class="ancho">
   <p class="logo">discos</p>
   <div class="vincha"><i></i><i></i><i></i></div>
+  <nav id="secciones"><button type="button" data-s="discos" class="on">discos</button><button type="button" data-s="equipos">equipos</button></nav>
   <p class="bajada" id="cuenta"></p>
   <p class="contacto">
     <a href="https://www.instagram.com/tommy.jacobs.dj/" target="_blank" rel="noopener">Instagram @tommy.jacobs.dj</a>
@@ -156,6 +176,7 @@
     <input type="search" id="q" placeholder="Buscar artista, tema, sello, número…" aria-label="Buscar">
     <div id="chips"></div>
     <div class="desp"><input type="search" id="genero" placeholder="Género (rock, house…)" aria-label="Género" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lgen"><ul class="lista" id="lgen" role="listbox" hidden></ul></div>
+    <div id="porfila">Por fila <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div>
     <div class="desp"><button type="button" id="orden" data-v="" aria-label="Ordenar" aria-haspopup="listbox" aria-expanded="false">Como en Marketplace</button><ul class="lista" id="lord" role="listbox" hidden></ul></div>
   </div>
 </header>
@@ -170,6 +191,9 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const pesos = n => n == null ? '' : '$' + n.toLocaleString('es-AR');
 const foto = p => '../' + p;
 let filtro = '';
+let SECCION = 'discos';  // 'discos' o 'equipos'
+const seccion = d => d.seccion || 'discos';
+const EQ = d => seccion(d) === 'equipos';
 const CARRITO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>';
 let VISTOS = [];  // los discos que muestra la grilla, en su orden (para las flechas)
 
@@ -186,6 +210,14 @@ const coincide = (campos, q) => {
   return H.includes(plano(q)) || q.split(/\s+/).every(w => H.includes(plano(w)));
 };
 $('#q').oninput = pintar;
+function porFila(n) {
+  $('#grilla').style.setProperty('--cols', n); $('#grilla').dataset.cols = n;
+  document.querySelectorAll('#porfila button').forEach(b => b.classList.toggle('on', b.dataset.n === String(n)));
+  try { localStorage.setItem('porfila', n); } catch (e) {}
+}
+$('#porfila').onclick = e => { const b = e.target.closest('button'); if (b) porFila(b.dataset.n); };
+let filas0 = '2'; try { filas0 = localStorage.getItem('porfila') || '2'; } catch (e) {}
+porFila(filas0);
 
 // Lista desplegable propia (en vez de la de Chrome): mouse, dedo, flechas, Enter y Esc.
 // items() devuelve [{t: texto, n: n\u00famero chico opcional, v: valor, sel: elegido}].
@@ -220,34 +252,50 @@ $("#genero").onfocus = menuGen.abrir; $("#genero").onclick = menuGen.abrir;
 $('#genero').oninput = () => { menuGen.abrir(); pintar(); };
 
 const ordenes = [['', 'Como en Marketplace'], ['pa', 'Precio: menor a mayor'], ['pd', 'Precio: mayor a menor'], ['an', 'A\u00f1o'], ['ar', 'Artista A\u2013Z']];
+const ordenesEq = [['', 'Como en Marketplace'], ['pa', 'Precio: menor a mayor'], ['pd', 'Precio: mayor a menor'], ['ar', 'Marca A\u2013Z']];
 const ord = desplegable($('#orden'), $('#lord'),
-  () => ordenes.map(([v, t]) => ({ t, v, sel: v === $('#orden').dataset.v })),
+  () => (SECCION === 'equipos' ? ordenesEq : ordenes).map(([v, t]) => ({ t, v, sel: v === $('#orden').dataset.v })),
   x => { $('#orden').dataset.v = x.v; $('#orden').textContent = x.t; pintar(); });
 $('#orden').onclick = () => $('#lord').hidden ? ord.abrir() : ord.cerrar();
 
 function nombre(d) { return d.artista ? [d.artista, d.titulo] : [d.titulo_publicacion, '']; }
 
+// Cambiar de sección: limpia filtros y búsqueda; en Equipos no hay formato ni género
+function irA(s) {
+  SECCION = s;
+  document.querySelectorAll('#secciones button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  $('#chips').classList.toggle('ocultar', s === 'equipos'); $('#genero').parentNode.classList.toggle('ocultar', s === 'equipos');
+  $('#q').placeholder = s === 'equipos' ? 'Buscar marca, modelo, válvula, parlante…' : 'Buscar artista, tema, sello, número…';
+  $('#q').value = ''; $('#genero').value = ''; filtro = '';
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === ''));
+  $('#orden').dataset.v = ''; $('#orden').textContent = 'Como en Marketplace';
+  pintar();
+}
+$('#secciones').onclick = e => { const b = e.target.closest('button'); if (!b) return; irA(b.dataset.s); history.replaceState(null, '', b.dataset.s === 'equipos' ? '#equipos' : location.pathname + location.search); };
+
 function pintar() {
   const q = $('#q').value.trim();
+  const TODOS = DISCOS.filter(d => seccion(d) === SECCION);
   const gen = plano($('#genero').value);
-  let L = DISCOS.filter(d => (!filtro || d.formato === filtro) && (!gen || (d.generos || []).some(g => plano(g).includes(gen))) &&
-    (!q || coincide([d.artista, d.titulo, d.sello, d.catalogo, d.anio, d.titulo_publicacion, ...(d.generos || []), ...d.temas.map(t => t.tema + ' ' + t.artista)], q)));
+  let L = TODOS.filter(d => (!filtro || d.formato === filtro) && (!gen || (d.generos || []).some(g => plano(g).includes(gen))) &&
+    (!q || coincide([d.artista, d.titulo, d.sello, d.catalogo, d.anio, d.titulo_publicacion, ...(d.generos || []), ...d.temas.map(t => t.tema + ' ' + t.artista),
+      ...(EQ(d) ? [d.descripcion, ...(d.tags || [])] : [])], q)));
   const o = $('#orden').dataset.v;
   if (o === 'pa') L.sort((a, b) => (a.precio_ars ?? 1e12) - (b.precio_ars ?? 1e12));
   if (o === 'pd') L.sort((a, b) => (b.precio_ars ?? -1) - (a.precio_ars ?? -1));
   if (o === 'an') L.sort((a, b) => (a.anio || '9999').localeCompare(b.anio || '9999'));
   if (o === 'ar') L.sort((a, b) => nombre(a)[0].localeCompare(nombre(b)[0]));
   VISTOS = L;
-  const n = { Vinilo: 0, CD: 0, Cassette: 0 }; DISCOS.forEach(d => n[d.formato] = (n[d.formato] || 0) + 1);
-  $('#cuenta').textContent = (L.length === DISCOS.length ? `${DISCOS.length} publicaciones` : `${L.length} de ${DISCOS.length} publicaciones`) +
-    ` · ${n.Vinilo} vinilos, ${n.CD} CDs, ${n.Cassette} cassettes`;
+  const n = { Vinilo: 0, CD: 0, Cassette: 0 }; TODOS.forEach(d => n[d.formato] = (n[d.formato] || 0) + 1);
+  $('#cuenta').textContent = (L.length === TODOS.length ? `${TODOS.length} publicaciones` : `${L.length} de ${TODOS.length} publicaciones`) +
+    (SECCION === 'equipos' ? ' · válvulas, parlantes, amplificadores, pedales y más' : ` · ${n.Vinilo} vinilos, ${n.CD} CDs, ${n.Cassette} cassettes`);
   $('#grilla').innerHTML = L.length ? L.map(d => { const [a, t] = nombre(d); return `
     <div class="card" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(a)}">
       <div class="foto">${d.fotos[0] ? `<img loading="lazy" src="${foto(d.fotos[0])}" alt="">` : '<div class="sinfoto"></div>'}
         <button type="button" class="alcarro${enPedido(d.id) ? ' en' : ''}" data-id="${d.id}" aria-label="${enPedido(d.id) ? 'Quitar del carrito' : 'Agregar al carrito'}">${CARRITO}<span>${enPedido(d.id) ? 'En el carrito' : 'Agregar al carrito'}</span></button></div>
       <div class="art">${esc(a)}</div><div class="tit">${esc(t)}</div>
-      <div class="pie"><span>${esc([d.formato, d.anio].filter(Boolean).join(' · '))}</span><span class="precio">${enPedido(d.id) ? '<span class="marca">✓ </span>' : ''}${d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : ''}${pesos(d.precio_ars)}</span></div>
-    </div>`; }).join('') : '<p class="aviso">No hay discos que coincidan con la búsqueda.</p>';
+      <div class="pie"><span>${EQ(d) ? '' : esc([d.formato, d.anio].filter(Boolean).join(' · '))}</span><span class="precio">${enPedido(d.id) ? '<span class="marca">✓ </span>' : ''}${d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : ''}${pesos(d.precio_ars)}</span></div>
+    </div>`; }).join('') : `<p class="aviso">No hay ${SECCION === 'equipos' ? 'equipos' : 'discos'} que coincidan con la búsqueda.</p>`;
 }
 $('#grilla').onclick = e => { const b = e.target.closest('.alcarro'); if (b) return cambiarPedido(b.dataset.id); const c = e.target.closest('.card'); if (c) abrir(DISCOS.find(d => d.id === c.dataset.id)); };
 $('#grilla').onkeydown = e => { if (e.target.closest('.alcarro')) return; const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(DISCOS.find(d => d.id === c.dataset.id)); } };
@@ -255,11 +303,11 @@ $('#grilla').onkeydown = e => { if (e.target.closest('.alcarro')) return; const 
 function abrir(d) {
   const [a, t] = nombre(d);
   const precio = (d.precio_anterior ? `<s class="viejo">${pesos(d.precio_anterior)}</s> ` : '') + pesos(d.precio_ars);
-  const filas = [['Sello', esc(d.sello)], ['Número', esc(d.catalogo)], ['Año', esc(d.anio)], ['Formato', esc(d.formato_detalle || d.formato)], ['Género', esc((d.generos || []).join(', '))], ['Estado', esc(d.estado)], ['Precio', precio], ['Lugar', esc(d.ubicacion)]].filter(f => f[1]);
+  const filas = EQ(d) ? [['Marca', esc(d.marca)], ['Modelo', esc(d.modelo)], ['Estado', esc(d.estado)], ['Precio', precio], ['Lugar', esc(d.ubicacion)]].filter(f => f[1]) : [['Sello', esc(d.sello)], ['Número', esc(d.catalogo)], ['Año', esc(d.anio)], ['Formato', esc(d.formato_detalle || d.formato)], ['Género', esc((d.generos || []).join(', '))], ['Estado', esc(d.estado)], ['Precio', precio], ['Lugar', esc(d.ubicacion)]].filter(f => f[1]);
   const k = VISTOS.findIndex(x => x.id === d.id);
   $('#dlg').innerHTML = `
-    <button class="paso ant" aria-label="Disco anterior" ${k > 0 ? `data-k="${k - 1}"` : 'disabled'}>‹</button>
-    <button class="paso sig" aria-label="Disco siguiente" ${k >= 0 && k < VISTOS.length - 1 ? `data-k="${k + 1}"` : 'disabled'}>›</button>
+    <button class="paso ant" aria-label="Anterior" ${k > 0 ? `data-k="${k - 1}"` : 'disabled'}>‹</button>
+    <button class="paso sig" aria-label="Siguiente" ${k >= 0 && k < VISTOS.length - 1 ? `data-k="${k + 1}"` : 'disabled'}>›</button>
     <button class="cerrar" aria-label="Cerrar" onclick="document.getElementById('dlg').close()">×</button>
     <div class="ficha">
       <div class="galeria">
@@ -271,8 +319,8 @@ function abrir(d) {
         <table class="info">${filas.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</table>
         <div class="botones">
           <a class="fb" href="${d.link}" target="_blank" rel="noopener">Ver en Marketplace</a>
-          <a href="${d.youtube}" target="_blank" rel="noopener">YouTube</a>
-          <a href="${d.rym}" target="_blank" rel="noopener">Rate Your Music</a>
+          ${EQ(d) ? '' : `<a href="${d.youtube}" target="_blank" rel="noopener">YouTube</a>
+          <a href="${d.rym}" target="_blank" rel="noopener">Rate Your Music</a>`}
           <button type="button" class="copiar">Copiar link</button>
           <button type="button" class="pedir${enPedido(d.id) ? ' en' : ''}" data-id="${d.id}">${CARRITO}${enPedido(d.id) ? 'En el carrito (quitar)' : 'Agregar al carrito'}</button>
         </div>
@@ -281,6 +329,7 @@ function abrir(d) {
           ${x.video ? `<button type="button" class="esc${x.parecido ? ' parecido' : ''}" data-v="${esc(x.youtube.split('v=')[1])}" title="${esc(x.video_titulo)}">${x.parecido ? '▶ parecido' : '▶ video'}</button>`
                     : `<a class="esc" href="${x.youtube}" target="_blank" rel="noopener">buscar</a>`}</li>`).join('')}</ol>
           <p class="aviso">▶ video lo reproduce acá mismo. ▶ parecido: es el mismo tema, pero puede ser otra versión (otro remix, radio edit…). “buscar” abre YouTube cuando no se encontró un video seguro.</p>`
+        : EQ(d) ? `<pre class="desc">${esc(d.descripcion) || '(sin descripción)'}</pre>`
         : `<p class="aviso">La publicación no trae lista de temas. Descripción original:</p><pre class="desc">${esc(d.descripcion) || '(sin descripción)'}</pre>`}
       </div>
     </div>`;
@@ -311,7 +360,7 @@ document.addEventListener('keydown', e => {
   $('#dlg').querySelector(e.key === 'ArrowLeft' ? '.paso.ant' : '.paso.sig')?.click();
 });
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') $('#dlg').close(); };
-$('#dlg').onclose = () => { $('#dlg').innerHTML = ''; history.replaceState(null, '', location.pathname + location.search); };
+$('#dlg').onclose = () => { $('#dlg').innerHTML = ''; history.replaceState(null, '', SECCION === 'equipos' ? '#equipos' : location.pathname + location.search); };
 // ---- Carrito: se guarda en este navegador; se manda por WhatsApp ----
 const WHATSAPP = '5491149934100';
 let PEDIDO = [];
@@ -329,9 +378,10 @@ function textoPedido(nom) {
   const n = x => `*${x}*`;  // en WhatsApp, entre asteriscos = negrita
   const L = PEDIDO.map(id => DISCOS.find(d => d.id === id));
   const total = L.reduce((s, d) => s + (d.precio_ars || 0), 0);
-  return `✌️ ¡Hola! Vi los discos en la página y me interesan estos:\n\n` +
-    L.map((d, i) => { const [a, t] = nombre(d); return `${i + 1}. ♫ ${n([a, t].filter(Boolean).join(' – '))}\n   ${d.formato} · ${pesos(d.precio_ars)}\n   ➡️ ${linkDisco(d)}`; }).join('\n') +
-    `\n\n✅ ${n('Total: ' + pesos(total))} (${L.length} ${L.length === 1 ? 'disco' : 'discos'})\n\n¿Siguen disponibles? ¡Gracias! ✨` +
+  const soloDiscos = L.every(d => !EQ(d)), cosa = soloDiscos ? ['disco', 'discos'] : ['cosa', 'cosas'];
+  return `✌️ ¡Hola! Vi ${soloDiscos ? 'los discos en ' : ''}la página y me interesan estas${soloDiscos ? '' : ' cosas'}:\n\n`.replace('estas:', 'estos:') +
+    L.map((d, i) => { const [a, t] = nombre(d); return `${i + 1}. ${EQ(d) ? '' : '♫ '}${n(EQ(d) ? (d.modelo || d.titulo_publicacion) : [a, t].filter(Boolean).join(' – '))}\n   ${EQ(d) ? '' : d.formato + ' · '}${pesos(d.precio_ars)}\n   ➡️ ${linkDisco(d)}`; }).join('\n') +
+    `\n\n✅ ${n('Total: ' + pesos(total))} (${L.length} ${L.length === 1 ? cosa[0] : cosa[1]})\n\n¿Siguen disponibles? ¡Gracias! ✨` +
     (nom ? `\nMi nombre es ${nom}.` : '');
 }
 function verPedido() {
@@ -343,14 +393,14 @@ function verPedido() {
       <h2>tu carrito</h2>
       ${L.length ? `<ul class="items">${L.map(d => { const [a, t] = nombre(d); return `<li>
           ${d.fotos[0] ? `<img src="${foto(d.fotos[0])}" alt="">` : ''}
-          <span class="nom">${esc(a)}<small>${esc([t, d.formato].filter(Boolean).join(' · '))}</small></span>
+          <span class="nom">${esc(a)}<small>${esc([t, EQ(d) ? '' : d.formato].filter(Boolean).join(' · '))}</small></span>
           <span class="precio">${pesos(d.precio_ars)}</span>
           <button class="quitar" data-id="${d.id}" aria-label="Quitar">×</button></li>`; }).join('')}</ul>
         <div class="total"><span>Total</span><span class="precio">${pesos(total)}</span></div>
         <label>Tu nombre (opcional)<input id="pnom" autocomplete="name" value="${esc(localStorage.getItem('pedido_nombre') || '')}"></label>
         <div class="enviar"><a class="wa" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
         <p class="aviso">Se abre WhatsApp con el pedido ya escrito: solo falta tocar enviar. La disponibilidad se confirma por mensaje.</p>`
-      : '<p class="aviso">Todavía no agregaste discos. En cada disco está el botón “Agregar al carrito”.</p>'}
+      : '<p class="aviso">Todavía no agregaste nada. En cada publicación está el botón “Agregar al carrito”.</p>'}
     </div>`;
   const links = () => {
     const nom = $('#pnom').value.trim();
@@ -367,6 +417,7 @@ $('#pedido').onclick = e => { if (e.target.id === 'pedido') $('#pedido').close()
 guardarPedido();
 // Si se entró con un link directo (…/#número), abrir ese disco
 const pedido = DISCOS.find(d => d.id === location.hash.slice(1));
+if (location.hash === '#equipos' || (pedido && EQ(pedido))) irA('equipos');
 if (pedido) abrir(pedido);
 </script>
 </body>
